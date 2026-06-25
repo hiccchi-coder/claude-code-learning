@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 超入門ガイド</title>
+<style>
+  :root {
+    --primary: #6B46C1;
+    --primary-light: #9F7AEA;
+    --primary-dark: #553C9A;
+    --accent: #F6AD55;
+    --bg: #0F0F1A;
+    --bg2: #1A1A2E;
+    --bg3: #16213E;
+    --card: #1E1E3F;
+    --card2: #252550;
+    --text: #E2E8F0;
+    --text2: #A0AEC0;
+    --green: #48BB78;
+    --red: #FC8181;
+    --blue: #63B3ED;
+    --yellow: #F6E05E;
+    --border: #2D3748;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--bg3) 100%);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--primary);
+    box-shadow: 0 2px 20px rgba(107,70,193,0.3);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .logo span { color: var(--accent); }
+  .progress-wrap { flex: 1; max-width: 300px; }
+  .progress-label { font-size: 0.7rem; color: var(--text2); margin-bottom: 4px; }
+  .progress-bar { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 99px; transition: width 0.5s ease; }
+  /* Layout */
+  .layout { display: flex; max-width: 1100px; margin: 0 auto; padding: 24px 16px; gap: 24px; }
+  /* Sidebar */
+  nav.sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 70px;
+    align-self: flex-start;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+  }
+  .nav-section { margin-bottom: 8px; }
+  .nav-section-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 8px 12px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--text2);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--card); color: var(--text); }
+  .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .nav-item.done { color: var(--green); }
+  .nav-item.done .nav-icon { color: var(--green); }
+  .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+  /* Main */
+  main { flex: 1; min-width: 0; }
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card.highlight { border-color: var(--primary); box-shadow: 0 0 20px rgba(107,70,193,0.2); }
+  .card.success { border-color: var(--green); background: rgba(72,187,120,0.05); }
+  .card.warn { border-color: var(--yellow); background: rgba(246,224,94,0.05); }
+  .card.info { border-color: var(--blue); background: rgba(99,179,237,0.05); }
+  /* Typography */
+  h1 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2; }
+  h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 16px; color: var(--primary-light); }
+  h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+  p { margin-bottom: 12px; color: var(--text); }
+  .lead { font-size: 1.1rem; color: var(--text2); margin-bottom: 20px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-purple { background: rgba(107,70,193,0.2); color: var(--primary-light); border: 1px solid var(--primary); }
+  .badge-green { background: rgba(72,187,120,0.15); color: var(--green); border: 1px solid var(--green); }
+  .badge-yellow { background: rgba(246,224,94,0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+  /* Code blocks */
+  .code-block {
+    background: #0d0d1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem;
+    overflow-x: auto;
+    position: relative;
+  }
+  .code-block .prompt { color: var(--primary-light); user-select: none; }
+  .code-block .cmd { color: var(--green); }
+  .code-block .comment { color: var(--text2); font-style: italic; }
+  .code-block .output { color: var(--text2); }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+  /* Terminal simulation */
+  .terminal {
+    background: #0a0a0f;
+    border: 1px solid #333;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .terminal-bar {
+    background: #1a1a2e;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #333;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #FF5F56; }
+  .dot-y { background: #FFBD2E; }
+  .dot-g { background: #27C93F; }
+  .terminal-title { font-size: 0.78rem; color: var(--text2); margin-left: 8px; }
+  .terminal-body { padding: 16px 20px; font-family: 'Consolas', monospace; font-size: 0.88rem; line-height: 1.8; }
+  .t-prompt { color: #9F7AEA; }
+  .t-cmd { color: #68D391; }
+  .t-out { color: #A0AEC0; }
+  .t-ai { color: #F6AD55; }
+  .t-cursor { display: inline-block; width: 8px; height: 1em; background: var(--green); animation: blink 1s step-end infinite; vertical-align: text-bottom; }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* Steps */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 42px;
+    bottom: -20px;
+    width: 2px;
+    background: var(--border);
+  }
+  .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .step-content { flex: 1; padding-top: 8px; }
+  .step-title { font-weight: 700; margin-bottom: 8px; }
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--card2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* Quiz */
+  .quiz-q { font-weight: 700; margin-bottom: 16px; font-size: 1rem; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-opt {
+    padding: 12px 16px;
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+  .quiz-opt:hover { border-color: var(--primary-light); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(72,187,120,0.1); color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(252,129,129,0.1); color: var(--red); }
+  .quiz-opt.disabled { cursor: default; }
+  .quiz-result { margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-weight: 600; display: none; }
+  .quiz-result.show { display: block; }
+  .quiz-result.ok { background: rgba(72,187,120,0.1); border: 1px solid var(--green); color: var(--green); }
+  .quiz-result.ng { background: rgba(252,129,129,0.1); border: 1px solid var(--red); color: var(--red); }
+  /* Checklist */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .checklist li.done .check-box { background: var(--green); border-color: var(--green); }
+  .checklist li.done > span { text-decoration: line-through; color: var(--text2); }
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--primary-light); border: 2px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: #fff; }
+  .btn-next { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; padding: 12px 28px; font-size: 1rem; }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(107,70,193,0.4); }
+  /* Tips */
+  .tip {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  .tip-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .tip.tip-info { background: rgba(99,179,237,0.1); border: 1px solid rgba(99,179,237,0.3); }
+  .tip.tip-warn { background: rgba(246,224,94,0.08); border: 1px solid rgba(246,224,94,0.3); }
+  .tip.tip-ok { background: rgba(72,187,120,0.08); border: 1px solid rgba(72,187,120,0.3); }
+  /* Grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  /* Feature card */
+  .feat {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s;
+  }
+  .feat:hover { border-color: var(--primary-light); }
+  .feat-icon { font-size: 2rem; margin-bottom: 10px; }
+  .feat-title { font-weight: 700; margin-bottom: 6px; }
+  .feat-desc { font-size: 0.85rem; color: var(--text2); }
+  /* Try it box */
+  .try-box {
+    background: #0a0a15;
+    border: 2px dashed var(--primary);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .try-label { font-size: 0.75rem; color: var(--primary-light); font-weight: 700; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.1em; }
+  .try-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .try-input:focus { border-color: var(--primary-light); }
+  .try-feedback { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; display: none; }
+  .try-feedback.show { display: block; }
+  /* Comparison table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th { background: var(--card2); padding: 12px 16px; text-align: left; font-weight: 700; color: var(--text2); }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  /* Scenario cards */
+  .scenario {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .scenario-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .scenario-icon { font-size: 1.8rem; }
+  .scenario-title { font-weight: 700; }
+  .scenario-before { background: rgba(252,129,129,0.05); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 0.85rem; color: var(--text2); }
+  .scenario-after { background: rgba(72,187,120,0.05); border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; color: var(--green); }
+  /* Nav buttons */
+  .nav-btns { display: flex; gap: 12px; justify-content: space-between; margin-top: 32px; flex-wrap: wrap; }
+  /* Score */
+  .score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(var(--primary) 0deg, var(--card2) 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-inner {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .score-num { font-size: 1.8rem; font-weight: 800; color: var(--primary-light); }
+  .score-label { font-size: 0.65rem; color: var(--text2); }
+  /* Highlight text */
+  .hl { color: var(--accent); font-weight: 700; }
+  .hl-blue { color: var(--blue); }
+  .hl-green { color: var(--green); }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav.sidebar { display: none; }
+    h1 { font-size: 1.5rem; }
+    .layout { padding: 16px; }
+  }
+  /* Confetti */
+  .confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+  .conf { position: absolute; width: 10px; height: 10px; animation: fall linear forwards; }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  /* Animated typing */
+  .typing { overflow: hidden; white-space: nowrap; border-right: 2px solid var(--primary-light); animation: typing 2s steps(30) 0.5s both, blink-caret 0.5s step-end infinite; width: fit-content; }
+  @keyframes typing { from { width: 0; } to { width: 100%; } }
+  @keyframes blink-caret { 50% { border-color: transparent; } }
+  /* Hero */
+  .hero { text-align: center; padding: 40px 20px; }
+  .hero-emoji { font-size: 4rem; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .hero-title { font-size: 2.4rem; font-weight: 900; margin-bottom: 12px; background: linear-gradient(135deg, #fff, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-sub { font-size: 1.1rem; color: var(--text2); max-width: 480px; margin: 0 auto 28px; }
+  /* Breadcrumb */
+  .breadcrumb { font-size: 0.8rem; color: var(--text2); margin-bottom: 20px; }
+  .breadcrumb span { color: var(--primary-light); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">🤖 <span>Claude Code</span> 超入門</div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">進捗: 0 / 8 完了</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-section">
+      <div class="nav-section-title">はじめに</div>
+      <div class="nav-item active" onclick="goTo(0)" id="nav0"><span class="nav-icon">🏠</span> ようこそ</div>
+      <div class="nav-item" onclick="goTo(1)" id="nav1"><span class="nav-icon">💡</span> Claude Codeとは？</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">セットアップ</div>
+      <div class="nav-item" onclick="goTo(2)" id="nav2"><span class="nav-icon">⚙️</span> インストール</div>
+      <div class="nav-item" onclick="goTo(3)" id="nav3"><span class="nav-icon">🚀</span> 最初の起動</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">基本操作</div>
+      <div class="nav-item" onclick="goTo(4)" id="nav4"><span class="nav-icon">💬</span> 話しかけ方</div>
+      <div class="nav-item" onclick="goTo(5)" id="nav5"><span class="nav-icon">🛠️</span> よく使うコマンド</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">実践</div>
+      <div class="nav-item" onclick="goTo(6)" id="nav6"><span class="nav-icon">🎯</span> 実践シナリオ</div>
+      <div class="nav-item" onclick="goTo(7)" id="nav7"><span class="nav-icon">🧠</span> 理解度チェック</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">まとめ</div>
+      <div class="nav-item" onclick="goTo(8)" id="nav8"><span class="nav-icon">🎉</span> 修了証</div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Section 0: Welcome -->
+    <div class="section active" id="sec0">
+      <div class="card highlight">
+        <div class="hero">
+          <div class="hero-emoji">🤖</div>
+          <div class="hero-title">Claude Code 超入門</div>
+          <p class="hero-sub">プログラミングの知識ゼロでも大丈夫！AIと一緒にコードを書く全く新しい体験を始めましょう。</p>
+          <button class="btn btn-next" onclick="goTo(1)">さあ始めよう →</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="feat">
+          <div class="feat-icon">⏱️</div>
+          <div class="feat-title">学習時間：約30分</div>
+          <div class="feat-desc">このガイドを読み進めるだけでOK。自分のペースで進められます。</div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">🎯</div>
+          <div class="feat-title">対象：完全初心者</div>
+          <div class="feat-desc">「ターミナルって何？」というところから丁寧に説明します。</div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">🌏</div>
+          <div class="feat-title">日本語で全部OK</div>
+          <div class="feat-desc">Claude Codeは日本語で話しかけることができます。英語不要！</div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">✅</div>
+          <div class="feat-title">理解度クイズ付き</div>
+          <div class="feat-desc">各章の終わりにクイズで確認。修了証も発行されます。</div>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <div></div>
+        <button class="btn btn-next" onclick="goTo(1)">次へ：Claude Codeとは？ →</button>
+      </div>
+    </div>
+
+    <!-- Section 1: What is Claude Code -->
+    <div class="section" id="sec1">
+      <div class="breadcrumb">はじめに > <span>Claude Codeとは？</span></div>
+      <div class="card">
+        <h1>💡 Claude Code とは？</h1>
+        <p class="lead">一言で言うと、<span class="hl">「ターミナル（黒い画面）の中で動く、超賢いAIアシスタント」</span>です。</p>
+
+        <div class="tip tip-info">
+          <span class="tip-icon">🔑</span>
+          <div><strong>ターミナルとは？</strong><br>コンピューターにキーボードで命令を打ち込む「黒い画面」のことです。Windowsなら「コマンドプロンプト」「PowerShell」、Macなら「ターミナル」と呼ばれています。</div>
+        </div>
+
+        <h2 style="margin-top:24px">何ができるの？</h2>
+        <div class="grid2">
+          <div class="feat">
+            <div class="feat-icon">📝</div>
+            <div class="feat-title">コードを書いてくれる</div>
+            <div class="feat-desc">「ログイン画面を作って」と言うだけでコードが完成します</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🐛</div>
+            <div class="feat-title">バグを直してくれる</div>
+            <div class="feat-desc">エラーメッセージを貼るだけで原因と解決策を教えてくれます</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">📖</div>
+            <div class="feat-title">コードを説明してくれる</div>
+            <div class="feat-desc">「このコードが何をしているか教えて」で日本語解説が届きます</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">📁</div>
+            <div class="feat-title">ファイルを直接編集</div>
+            <div class="feat-desc">あなたのプロジェクトのファイルを読んで実際に変更します</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ChatGPTと何が違うの？</h2>
+        <table>
+          <tr><th>比較ポイント</th><th>ChatGPT（ブラウザ版）</th><th>Claude Code</th></tr>
+          <tr><td>🖥️ 動く場所</td><td>ブラウザ上</td><td>あなたのPC上（ターミナル）</td></tr>
+          <tr><td>📁 ファイル操作</td><td>できない</td><td><span class="hl-green">できる！実際に変更する</span></td></tr>
+          <tr><td>💻 プロジェクト全体</td><td>コードを貼り付けが必要</td><td><span class="hl-green">自動で読み込む</span></td></tr>
+          <tr><td>⚡ コマンド実行</td><td>できない</td><td><span class="hl-green">できる！テストも動かせる</span></td></tr>
+          <tr><td>🔄 連続作業</td><td>毎回コピペが必要</td><td><span class="hl-green">文脈を覚えて連続作業</span></td></tr>
+        </table>
+
+        <div class="tip tip-ok" style="margin-top:16px">
+          <span class="tip-icon">💡</span>
+          <div>ChatGPTは「コードのアドバイスをくれる人」。Claude Codeは「実際に手を動かして一緒に作業してくれるパートナー」というイメージです！</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>どんな人が使うの？</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">👩‍💻</div>
+            <div class="step-content">
+              <div class="step-title">プログラマー・エンジニア</div>
+              <p style="margin:0;color:var(--text2);font-size:0.9rem">コードレビュー、バグ修正、新機能の追加などを爆速で実行。生産性が10倍に。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">🎓</div>
+            <div class="step-content">
+              <div class="step-title">プログラミング学習者</div>
+              <p style="margin:0;color:var(--text2);font-size:0.9rem">エラーの意味がわからなくてもAIが解説。詰まる時間が激減します。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">💼</div>
+            <div class="step-content">
+              <div class="step-title">非エンジニアのビジネスパーソン</div>
+              <p style="margin:0;color:var(--text2);font-size:0.9rem">簡単なスクリプトやツールを自分で作れるようになります。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(0)">← 戻る</button>
+        <button class="btn btn-next" onclick="complete(1); goTo(2)">理解した！次へ →</button>
+      </div>
+    </div>
+
+    <!-- Section 2: Install -->
+    <div class="section" id="sec2">
+      <div class="breadcrumb">セットアップ > <span>インストール</span></div>
+      <div class="card">
+        <h1>⚙️ インストールしてみよう</h1>
+        <p class="lead">たった<span class="hl">2つの準備</span>で使えるようになります。</p>
+      </div>
+
+      <div class="card">
+        <h2>📋 必要なもの</h2>
+        <ul class="checklist" id="prereq-list">
+          <li onclick="toggleCheck(this)"><div class="check-box"><span>✓</span></div><span><strong>Node.js</strong> がインストール済み（バージョン18以上）</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span>✓</span></div><span><strong>Anthropic アカウント</strong>（claude.ai で無料作成可）</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span>✓</span></div><span><strong>ターミナル</strong>（Mac: 標準アプリ / Windows: PowerShell）</span></li>
+        </ul>
+        <div class="tip tip-info" style="margin-top:16px">
+          <span class="tip-icon">🔍</span>
+          <div>Node.jsが入っているか確認するには、ターミナルで <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:monospace">node --version</code> と打ってみましょう。数字が表示されればOKです！</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 1: Claude Codeをインストール</h2>
+        <p>ターミナルを開いて、以下のコマンドをコピー&ペーストして実行してください：</p>
+
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+            <span class="terminal-title">ターミナル</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$ </span><span class="t-cmd">npm install -g @anthropic-ai/claude-code</span></div>
+            <div class="t-out" style="margin-top:8px">added 245 packages in 12s</div>
+            <div class="t-out">✓ Successfully installed claude-code</div>
+          </div>
+        </div>
+
+        <div class="tip tip-warn">
+          <span class="tip-icon">⚠️</span>
+          <div><strong>エラーが出た場合：</strong>Macで <code style="background:var(--bg);padding:2px 4px;border-radius:3px;font-family:monospace">EACCES</code> エラーが出たら、先頭に <code style="background:var(--bg);padding:2px 4px;border-radius:3px;font-family:monospace">sudo </code> をつけて実行してみてください。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2: ログインする</h2>
+        <p>インストール後、以下のコマンドを実行するとブラウザが開いてログイン画面が表示されます：</p>
+
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+            <span class="terminal-title">ターミナル</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$ </span><span class="t-cmd">claude</span></div>
+            <div class="t-out" style="margin-top:8px">✓ Opening browser for authentication...</div>
+            <div class="t-out">✓ Logged in as you@example.com</div>
+            <div><span class="t-prompt">&gt; </span><span class="t-cursor"></span></div>
+          </div>
+        </div>
+
+        <div class="tip tip-ok">
+          <span class="tip-icon">✅</span>
+          <div><code style="background:var(--bg);padding:2px 4px;border-radius:3px;font-family:monospace">&gt;</code> プロンプトが表示されたら起動成功です！もうAIと話せます。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>APIキーで使う場合</h2>
+        <p style="color:var(--text2);font-size:0.9rem">ブラウザログイン以外に、APIキーでも認証できます：</p>
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('auth', 'browser', this)">ブラウザ認証（推奨）</div>
+          <div class="tab" onclick="switchTab('auth', 'apikey', this)">APIキー</div>
+        </div>
+        <div class="tab-panel active" id="auth-browser">
+          <div class="tip tip-ok"><span class="tip-icon">👍</span><div>上記のStep 2の方法です。最も簡単です。</div></div>
+        </div>
+        <div class="tab-panel" id="auth-apikey">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+            </div>
+            <div class="terminal-body">
+              <div><span class="t-prompt">$ </span><span class="t-cmd">export ANTHROPIC_API_KEY="sk-ant-xxxx..."</span></div>
+              <div><span class="t-prompt">$ </span><span class="t-cmd">claude</span></div>
+            </div>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text2)">APIキーは <a href="https://console.anthropic.com" style="color:var(--blue)">console.anthropic.com</a> で取得できます。</p>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(1)">← 戻る</button>
+        <button class="btn btn-next" onclick="complete(2); goTo(3)">インストール理解した！次へ →</button>
+      </div>
+    </div>
+
+    <!-- Section 3: First Launch -->
+    <div class="section" id="sec3">
+      <div class="breadcrumb">セットアップ > <span>最初の起動</span></div>
+      <div class="card">
+        <h1>🚀 最初の起動と基本の流れ</h1>
+        <p class="lead">実際にClaude Codeを起動するとどんな画面になるのか、流れを確認しましょう。</p>
+      </div>
+
+      <div class="card">
+        <h2>プロジェクトフォルダで起動する</h2>
+        <p>Claude Codeはプロジェクトのフォルダ（ディレクトリ）の中で起動するのが基本です。</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <div class="step-title">作業フォルダに移動</div>
+              <div class="code-block">
+                <span class="prompt">$ </span><span class="cmd">cd ~/Desktop/my-project</span>
+                <button class="copy-btn" onclick="copyCode(this, 'cd ~/Desktop/my-project')">コピー</button>
+              </div>
+              <p style="font-size:0.85rem;color:var(--text2)"><code>cd</code> は「フォルダに入る」コマンドです。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <div class="step-title">Claude Codeを起動</div>
+              <div class="code-block">
+                <span class="prompt">$ </span><span class="cmd">claude</span>
+                <button class="copy-btn" onclick="copyCode(this, 'claude')">コピー</button>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <div class="step-title">日本語で話しかける！</div>
+              <div class="terminal">
+                <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                <div class="terminal-body">
+                  <div><span class="t-prompt">&gt; </span><span class="t-cmd">このプロジェクトの構成を説明して</span></div>
+                  <div style="margin-top:8px" class="t-ai">このプロジェクトはReactアプリです。主なファイル構成は...</div>
+                  <div class="t-ai">- src/App.jsx: メインコンポーネント</div>
+                  <div class="t-ai">- src/components/: 再利用可能なコンポーネント</div>
+                  <div class="t-ai">- package.json: 依存関係の管理</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>終了する方法</h2>
+        <div class="grid2">
+          <div class="feat">
+            <div class="feat-icon">⌨️</div>
+            <div class="feat-title">Ctrl + C</div>
+            <div class="feat-desc">現在の処理を中断します</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🚪</div>
+            <div class="feat-title">/exit と入力</div>
+            <div class="feat-desc">Claude Codeを終了します</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎮 シミュレーター：実際に試してみよう</h2>
+        <p style="color:var(--text2);font-size:0.9rem">下のターミナルに文字を入力して、どんな返答が来るか体験してみましょう。</p>
+        <div class="terminal">
+          <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">シミュレーター（練習用）</span></div>
+          <div class="terminal-body" id="sim-body">
+            <div id="sim-history"></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="t-prompt">&gt; </span>
+              <input type="text" id="sim-input" style="background:transparent;border:none;color:var(--green);font-family:Consolas,monospace;font-size:0.88rem;outline:none;flex:1" placeholder="ここに入力してEnterを押してください..." onkeydown="if(event.key==='Enter')simSubmit()">
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text2);margin-top:8px">💡 例：「こんにちは」「バグを直して」「HTMLを作って」などを試してみましょう</p>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(2)">← 戻る</button>
+        <button class="btn btn-next" onclick="complete(3); goTo(4)">次へ：話しかけ方のコツ →</button>
+      </div>
+    </div>
+
+    <!-- Section 4: How to Talk -->
+    <div class="section" id="sec4">
+      <div class="breadcrumb">基本操作 > <span>話しかけ方</span></div>
+      <div class="card">
+        <h1>💬 上手な話しかけ方</h1>
+        <p class="lead">Claude Codeは<span class="hl">具体的に指示するほど良い結果</span>が得られます。コツを覚えましょう！</p>
+      </div>
+
+      <div class="card">
+        <h2>❌ あいまいな指示 vs ✅ 具体的な指示</h2>
+
+        <div class="scenario">
+          <div class="scenario-header">
+            <div class="scenario-icon">🐛</div>
+            <div>
+              <div class="scenario-title">バグを直したいとき</div>
+              <span class="badge badge-purple">よくある場面</span>
+            </div>
+          </div>
+          <div class="scenario-before">
+            ❌ 悪い例：「直して」<br>
+            <span style="font-size:0.8rem">→ 何を直せばいいかわかりません</span>
+          </div>
+          <div class="scenario-after">
+            ✅ 良い例：「src/App.js の15行目でエラーが出ています。エラーメッセージは "TypeError: Cannot read property 'map' of undefined" です。直してください」
+          </div>
+        </div>
+
+        <div class="scenario">
+          <div class="scenario-header">
+            <div class="scenario-icon">📝</div>
+            <div>
+              <div class="scenario-title">新機能を作りたいとき</div>
+              <span class="badge badge-yellow">実装依頼</span>
+            </div>
+          </div>
+          <div class="scenario-before">
+            ❌ 悪い例：「ログインを作って」<br>
+            <span style="font-size:0.8rem">→ どんな仕様なのかわかりません</span>
+          </div>
+          <div class="scenario-after">
+            ✅ 良い例：「メールとパスワードでログインできるフォームをReactで作ってください。バリデーションも含めて。既存の src/components/ フォルダに追加してください」
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>✨ 便利な言い回し集</h2>
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('phrase', 'debug', this)">🐛 デバッグ</div>
+          <div class="tab" onclick="switchTab('phrase', 'create', this)">✨ 作成</div>
+          <div class="tab" onclick="switchTab('phrase', 'explain', this)">📖 説明</div>
+          <div class="tab" onclick="switchTab('phrase', 'refactor', this)">🔧 改善</div>
+        </div>
+        <div class="tab-panel active" id="phrase-debug">
+          <div class="code-block"><span class="comment"># エラーを直してもらう</span>
+<span class="cmd">以下のエラーを直してください：
+[エラーメッセージをここに貼る]
+
+発生場所: src/index.js の25行目</span></div>
+          <div class="code-block"><span class="comment"># 挙動がおかしいとき</span>
+<span class="cmd">ボタンをクリックしても何も起きません。
+期待する動作：クリックしたらモーダルが開く
+実際の動作：何も起きない
+関係するコード: src/Modal.jsx</span></div>
+        </div>
+        <div class="tab-panel" id="phrase-create">
+          <div class="code-block"><span class="comment"># 新しいファイルを作る</span>
+<span class="cmd">TODOリストコンポーネントを作ってください。
+- タスクの追加・削除・完了チェックができる
+- Reactで書く
+- src/components/TodoList.jsx として保存</span></div>
+          <div class="code-block"><span class="comment"># APIを叩く処理を追加</span>
+<span class="cmd">src/api.js にユーザー情報を取得する関数を追加してください。
+エンドポイント: GET /api/users/:id
+エラーハンドリングも含めてください</span></div>
+        </div>
+        <div class="tab-panel" id="phrase-explain">
+          <div class="code-block"><span class="comment"># コードを説明してもらう</span>
+<span class="cmd">src/utils/auth.js の内容を初心者にわかるように説明してください</span></div>
+          <div class="code-block"><span class="comment"># 特定の関数について</span>
+<span class="cmd">この関数が何をしているか教えてください：
+[コードをここに貼る]</span></div>
+        </div>
+        <div class="tab-panel" id="phrase-refactor">
+          <div class="code-block"><span class="comment"># コードを改善してもらう</span>
+<span class="cmd">src/App.js のコードをもっとわかりやすく書き直してください。
+機能は変えずにリファクタリングしてください</span></div>
+          <div class="code-block"><span class="comment"># パフォーマンス改善</span>
+<span class="cmd">このコンポーネントの読み込みが遅いです。
+最適化できる点を教えて、実際に改善してください</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 自分でやってみよう</h2>
+        <p style="color:var(--text2);font-size:0.9rem">以下の状況に対して、良い指示文を書いてみましょう：</p>
+        <div class="try-box">
+          <div class="try-label">📝 練習：「検索機能が動かない」を具体的に伝える指示を書いてください</div>
+          <textarea class="try-input" id="phrase-input" rows="4" placeholder="ここに指示文を書いてみましょう...&#10;&#10;ヒント：どのファイル？どんなエラー？どんな動きを期待してる？"></textarea>
+          <button class="btn btn-primary" style="margin-top:12px" onclick="checkPhrase()">チェックする</button>
+          <div class="try-feedback" id="phrase-feedback"></div>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(3)">← 戻る</button>
+        <button class="btn btn-next" onclick="complete(4); goTo(5)">次へ：よく使うコマンド →</button>
+      </div>
+    </div>
+
+    <!-- Section 5: Common Commands -->
+    <div class="section" id="sec5">
+      <div class="breadcrumb">基本操作 > <span>よく使うコマンド</span></div>
+      <div class="card">
+        <h1>🛠️ よく使うコマンド一覧</h1>
+        <p class="lead">Claude Codeには<span class="hl">スラッシュコマンド</span>という特別な命令があります。<code>/</code>から始まるコマンドです。</p>
+      </div>
+
+      <div class="card">
+        <h2>必須コマンド TOP 8</h2>
+        <div style="overflow-x:auto">
+        <table>
+          <tr><th>コマンド</th><th>何をする？</th><th>使うタイミング</th></tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/help</code></td>
+            <td>ヘルプを表示</td>
+            <td>コマンドを忘れたとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/clear</code></td>
+            <td>会話履歴をクリア</td>
+            <td>新しいタスクを始めるとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/compact</code></td>
+            <td>会話を圧縮して続ける</td>
+            <td>長い会話でメモリが少なくなったとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/exit</code></td>
+            <td>Claude Codeを終了</td>
+            <td>作業が終わったとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/status</code></td>
+            <td>現在の状態を表示</td>
+            <td>プラン・使用量を確認したいとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/model</code></td>
+            <td>使用するモデルを変更</td>
+            <td>速度や精度を切り替えたいとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/cost</code></td>
+            <td>使用コストを確認</td>
+            <td>APIコストを把握したいとき</td>
+          </tr>
+          <tr>
+            <td><code style="color:var(--green);font-family:monospace">/vim</code></td>
+            <td>Vimキーバインドを切り替え</td>
+            <td>Vim派のエンジニア向け</td>
+          </tr>
+        </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>便利なフラグ（起動時のオプション）</h2>
+        <p style="color:var(--text2);font-size:0.9rem">起動コマンドに付けるオプションです：</p>
+
+        <div class="code-block">
+<span class="comment"># 一度だけ質問して終了する（非インタラクティブモード）</span>
+<span class="prompt">$ </span><span class="cmd">claude -p "このプロジェクトのREADMEを生成して"</span>
+<span class="output" style="margin-top:8px">（AIが答えを返してすぐ終了）</span>
+        </div>
+
+        <div class="code-block">
+<span class="comment"># 特定のファイルを渡す</span>
+<span class="prompt">$ </span><span class="cmd">cat error.log | claude -p "このエラーの原因を教えて"</span>
+        </div>
+
+        <div class="code-block">
+<span class="comment"># 出力をファイルに保存</span>
+<span class="prompt">$ </span><span class="cmd">claude -p "READMEを生成して" > README.md</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⌨️ キーボードショートカット</h2>
+        <div class="grid2">
+          <div class="feat">
+            <div class="feat-icon">⬆️</div>
+            <div class="feat-title">↑ キー</div>
+            <div class="feat-desc">前の入力を呼び出す（再利用に便利）</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🔍</div>
+            <div class="feat-title">Ctrl + R</div>
+            <div class="feat-desc">履歴を検索（過去のコマンドを探す）</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">⏸️</div>
+            <div class="feat-title">Ctrl + C</div>
+            <div class="feat-desc">今の処理を中断する</div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🧹</div>
+            <div class="feat-title">Ctrl + L</div>
+            <div class="feat-desc">画面をクリアにする（会話は残る）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🤔 クイズ：コマンドを当ててみよう</h2>
+        <div id="quiz-cmd">
+          <div class="quiz-q">会話が長くなりすぎて、Claude Codeが「コンテキストが長い」と言ってきました。会話を維持しながら圧縮するには？</div>
+          <div class="quiz-options">
+            <div class="quiz-opt" onclick="answerQuiz('cmd', 0, false, this)">/clear</div>
+            <div class="quiz-opt" onclick="answerQuiz('cmd', 1, true, this)">/compact</div>
+            <div class="quiz-opt" onclick="answerQuiz('cmd', 2, false, this)">/exit</div>
+            <div class="quiz-opt" onclick="answerQuiz('cmd', 3, false, this)">/help</div>
+          </div>
+          <div class="quiz-result" id="quiz-cmd-result"></div>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(4)">← 戻る</button>
+        <button class="btn btn-next" onclick="complete(5); goTo(6)">次へ：実践シナリオ →</button>
+      </div>
+    </div>
+
+    <!-- Section 6: Practice -->
+    <div class="section" id="sec6">
+      <div class="breadcrumb">実践 > <span>実践シナリオ</span></div>
+      <div class="card">
+        <h1>🎯 実践シナリオ集</h1>
+        <p class="lead">実際にどう使うか、具体的なシナリオで練習しましょう。</p>
+      </div>
+
+      <div class="card">
+        <h2>シナリオ1：新しいプロジェクトを始める</h2>
+        <div class="terminal">
+          <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">実際のやりとり例</span></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">&gt; </span><span class="t-cmd">Reactでシンプルなブログアプリを作ってください。記事の一覧表示と詳細表示ができればOKです。</span></div>
+            <div style="margin-top:8px" class="t-ai">了解しました！以下のファイル構成で作成します：</div>
+            <div class="t-ai">- src/App.jsx（メイン）</div>
+            <div class="t-ai">- src/components/ArticleList.jsx</div>
+            <div class="t-ai">- src/components/ArticleDetail.jsx</div>
+            <div class="t-ai">作成しますか？（y/n）</div>
+            <div style="margin-top:6px"><span class="t-prompt">&gt; </span><span class="t-cmd">y</span></div>
+            <div class="t-ai">✓ src/App.jsx を作成しました</div>
+            <div class="t-ai">✓ src/components/ArticleList.jsx を作成しました</div>
+            <div class="t-ai">✓ src/components/ArticleDetail.jsx を作成しました</div>
+            <div class="t-ai">完了です！npm start で起動できます。</div>
+          </div>
+        </div>
+        <div class="tip tip-ok"><span class="tip-icon">💡</span><div>Claude Codeは実際にファイルを作成・変更します。変更前に確認を求めることもあります。</div></div>
+      </div>
+
+      <div class="card">
+        <h2>シナリオ2：エラーを直す</h2>
+        <div class="terminal">
+          <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">&gt; </span><span class="t-cmd">npm startしたらこのエラーが出ました：<br>&nbsp;&nbsp;ERROR in ./src/App.js<br>&nbsp;&nbsp;Module not found: Error: Can't resolve './components/Header'</span></div>
+            <div style="margin-top:8px" class="t-ai">このエラーは ./components/Header というファイルが見つからないことを意味します。</div>
+            <div class="t-ai">src/components/ フォルダを確認します...</div>
+            <div class="t-ai">Header.jsx が見当たりません。作成しますか？</div>
+            <div style="margin-top:6px"><span class="t-prompt">&gt; </span><span class="t-cmd">はい、シンプルなヘッダーを作ってください</span></div>
+            <div class="t-ai">✓ src/components/Header.jsx を作成しました</div>
+            <div class="t-ai">これでエラーが解消されるはずです。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>シナリオ3：コードレビューをしてもらう</h2>
+        <div class="terminal">
+          <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">&gt; </span><span class="t-cmd">src/utils/api.js のコードをレビューして、問題点と改善点を教えてください</span></div>
+            <div style="margin-top:8px" class="t-ai">src/utils/api.js を確認しました。以下の点が気になります：</div>
+            <div class="t-ai">🔴 問題：エラーハンドリングがありません（21行目）</div>
+            <div class="t-ai">🟡 改善：非同期処理が古いPromise記法です（async/awaitを推奨）</div>
+            <div class="t-ai">🟢 良い点：関数の分割は適切です</div>
+            <div class="t-ai">修正しましょうか？</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>シナリオ4：Git操作を手伝ってもらう</h2>
+        <div class="terminal">
+          <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">&gt; </span><span class="t-cmd">今の変更をコミットしたい。適切なコミットメッセージを作って、コミットしてください</span></div>
+            <div style="margin-top:8px" class="t-ai">変更内容を確認します...</div>
+            <div class="t-ai">変更されたファイル: src/App.jsx, src/components/Header.jsx</div>
+            <div class="t-ai">提案するコミットメッセージ: "feat: Headerコンポーネントを追加"</div>
+            <div class="t-ai">このメッセージでコミットしますか？</div>
+            <div style="margin-top:6px"><span class="t-prompt">&gt; </span><span class="t-cmd">はい</span></div>
+            <div class="t-ai">✓ git add src/App.jsx src/components/Header.jsx</div>
+            <div class="t-ai">✓ git commit -m "feat: Headerコンポーネントを追加"</div>
+            <div class="t-ai">コミット完了です！</div>
+          </div>
+        </div>
+        <div class="tip tip-warn">
+          <span class="tip-icon">⚠️</span>
+          <div>Git操作（特にpush）は実際にリポジトリに影響します。指示する前に何をするか確認しましょう。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📝 CLAUDE.md ファイルとは？</h2>
+        <p>プロジェクトのルートに <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:monospace">CLAUDE.md</code> というファイルを置くと、Claude Codeが毎回読み込む「プロジェクト説明書」になります。</p>
+
+        <div class="code-block">
+<span class="comment"># CLAUDE.md の例</span>
+<span class="cmd">## プロジェクト概要
+ECサイトのフロントエンドです。ReactとTypeScriptを使用。
+
+## コーディングルール
+- コメントは日本語で書く
+- コンポーネントはfunctional componentを使う
+- スタイルはTailwind CSSを使用
+
+## よく使うコマンド
+- npm start: 開発サーバー起動
+- npm test: テスト実行
+- npm run build: ビルド</span>
+        </div>
+        <div class="tip tip-ok"><span class="tip-icon">✅</span><div>CLAUDE.mdを充実させるほど、毎回同じ説明をしなくてよくなります！最初に作っておくのがおすすめです。</div></div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(5)">← 戻る</button>
+        <button class="btn btn-next" onclick="complete(6); goTo(7)">次へ：理解度チェック →</button>
+      </div>
+    </div>
+
+    <!-- Section 7: Quiz -->
+    <div class="section" id="sec7">
+      <div class="breadcrumb">実践 > <span>理解度チェック</span></div>
+      <div class="card">
+        <h1>🧠 理解度チェック</h1>
+        <p class="lead">全部で<span class="hl">5問</span>のクイズです。修了証のために全問正解を目指しましょう！</p>
+      </div>
+
+      <div class="card" id="final-quiz-card">
+        <div id="fq-container">
+          <div id="fq-progress" style="margin-bottom:20px">
+            <div style="font-size:0.85rem;color:var(--text2);margin-bottom:8px">問題 <span id="fq-num">1</span> / 5</div>
+            <div class="progress-bar"><div class="progress-fill" id="fq-fill" style="width:20%"></div></div>
+          </div>
+          <div id="fq-question"></div>
+          <div class="quiz-options" id="fq-options"></div>
+          <div class="quiz-result" id="fq-result"></div>
+          <button class="btn btn-primary" id="fq-next" style="margin-top:20px;display:none" onclick="nextFQ()">次の問題 →</button>
+        </div>
+        <div id="fq-done" style="display:none;text-align:center;padding:20px">
+          <div class="score-ring" id="score-ring">
+            <div class="score-inner">
+              <div class="score-num" id="score-num">0/5</div>
+              <div class="score-label">正解</div>
+            </div>
+          </div>
+          <h2 id="score-msg"></h2>
+          <p id="score-sub" style="color:var(--text2);margin:12px 0 24px"></p>
+          <button class="btn btn-outline" onclick="retryQuiz()" style="margin-right:12px">やり直す</button>
+          <button class="btn btn-next" onclick="complete(7); showFinish()" id="go-finish-btn">修了証を受け取る 🎉</button>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(6)">← 戻る</button>
+      </div>
+    </div>
+
+    <!-- Section 8: Certificate -->
+    <div class="section" id="sec8">
+      <div class="card highlight" style="text-align:center;padding:48px 32px">
+        <div style="font-size:4rem;margin-bottom:16px">🏆</div>
+        <div style="font-size:0.85rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px">修了証</div>
+        <h1 style="font-size:2rem;margin-bottom:8px">Claude Code 超入門</h1>
+        <p style="color:var(--text2);margin-bottom:32px">このガイドの全課程を修了しました</p>
+
+        <div style="background:var(--card2);border-radius:16px;padding:28px;max-width:480px;margin:0 auto 32px;border:2px solid var(--primary)">
+          <div style="font-size:0.8rem;color:var(--text2);margin-bottom:8px">修了者</div>
+          <input id="cert-name" type="text" placeholder="あなたの名前を入力" style="background:transparent;border:none;border-bottom:2px solid var(--primary);color:#fff;font-size:1.5rem;font-weight:800;text-align:center;width:100%;outline:none;padding:4px;margin-bottom:20px">
+          <div style="font-size:0.8rem;color:var(--text2)">修了日: <span id="cert-date"></span></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:32px">
+          <span class="badge badge-green">✓ Claude Codeの基礎</span>
+          <span class="badge badge-green">✓ インストール・設定</span>
+          <span class="badge badge-green">✓ 基本コマンド</span>
+          <span class="badge badge-green">✓ 実践シナリオ</span>
+          <span class="badge badge-green">✓ 理解度テスト合格</span>
+        </div>
+
+        <button class="btn btn-next" onclick="celebrate(); printCert()">🖨️ 修了証を印刷・保存</button>
+      </div>
+
+      <div class="card">
+        <h2>🚀 次のステップ</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <div class="step-title">実際のプロジェクトで試してみる</div>
+              <p style="margin:0;color:var(--text2);font-size:0.9rem">既存のプロジェクトでもOK。「このプロジェクトを説明して」から始めましょう。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <div class="step-title">CLAUDE.md を作る</div>
+              <p style="margin:0;color:var(--text2);font-size:0.9rem">プロジェクトの説明書を作ると、AIがより賢く動くようになります。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <div class="step-title">公式ドキュメントを読む</div>
+              <p style="margin:0;color:var(--text2);font-size:0.9rem">MCP（外部ツール連携）、フック、カスタム設定など高度な機能も学べます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card info">
+        <h2>💡 困ったときのチートシート</h2>
+        <div style="overflow-x:auto">
+        <table>
+          <tr><th>状況</th><th>やること</th></tr>
+          <tr><td>起動方法を忘れた</td><td><code style="font-family:monospace">claude</code> とターミナルに入力</td></tr>
+          <tr><td>終了したい</td><td><code style="font-family:monospace">/exit</code> または Ctrl+C</td></tr>
+          <tr><td>話が長くなりすぎた</td><td><code style="font-family:monospace">/compact</code> で圧縮</td></tr>
+          <tr><td>新しい話題にしたい</td><td><code style="font-family:monospace">/clear</code> でリセット</td></tr>
+          <tr><td>コマンドを忘れた</td><td><code style="font-family:monospace">/help</code> で一覧表示</td></tr>
+          <tr><td>使用量を確認したい</td><td><code style="font-family:monospace">/cost</code> または <code style="font-family:monospace">/status</code></td></tr>
+        </table>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="goTo(7)">← 戻る</button>
+        <button class="btn btn-primary" onclick="goTo(0)">🏠 最初から見直す</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+// State
+let completed = new Set();
+let currentSection = 0;
+const TOTAL = 8;
+
+// Final quiz data
+const fqData = [
+  {
+    q: "Claude Codeを起動するコマンドは何ですか？",
+    opts: ["run claude", "claude", "start claude-code", "node claude"],
+    ans: 1,
+    exp: "ターミナルで「claude」と入力するだけで起動できます！"
+  },
+  {
+    q: "ChatGPTのブラウザ版と比べて、Claude Codeだけができることはどれ？",
+    opts: ["文章を書く", "質問に答える", "ファイルを実際に編集・作成する", "画像を見る"],
+    ans: 2,
+    exp: "Claude Codeはターミナルで動くので、実際のファイルを読み書きできます。これが最大の特徴です！"
+  },
+  {
+    q: "会話が長くなりすぎて重くなったとき、会話を維持しながら圧縮するコマンドは？",
+    opts: ["/help", "/exit", "/clear", "/compact"],
+    ans: 3,
+    exp: "/compact は会話の内容を要約しつつ圧縮します。/clear は履歴を完全に消去します。"
+  },
+  {
+    q: "プロジェクトルートに置くと、Claude Codeが毎回読み込む説明書ファイルの名前は？",
+    opts: ["README.md", "CLAUDE.md", "AI.md", "CONTEXT.md"],
+    ans: 1,
+    exp: "CLAUDE.md にプロジェクトの説明・ルール・コマンドを書いておくと、毎回説明する手間が省けます！"
+  },
+  {
+    q: "より良い結果を得るための指示の書き方として正しいのは？",
+    opts: [
+      "「直して」のように短く伝える",
+      "英語で書く",
+      "ファイル名・エラーメッセージ・期待する動作を具体的に書く",
+      "なるべくシンプルに曖昧に書く"
+    ],
+    ans: 2,
+    exp: "具体的に書けば書くほど、Claude Codeは適切な作業ができます。日本語でOKです！"
+  }
+];
+
+let fqCurrent = 0;
+let fqScore = 0;
+let fqAnswered = false;
+
+function initFQ() {
+  fqCurrent = 0;
+  fqScore = 0;
+  fqAnswered = false;
+  document.getElementById('fq-container').style.display = '';
+  document.getElementById('fq-done').style.display = 'none';
+  renderFQ();
+}
+
+function renderFQ() {
+  const q = fqData[fqCurrent];
+  document.getElementById('fq-num').textContent = fqCurrent + 1;
+  document.getElementById('fq-fill').style.width = ((fqCurrent + 1) / fqData.length * 100) + '%';
+  document.getElementById('fq-question').innerHTML = '<div class="quiz-q">' + q.q + '</div>';
+  const opts = document.getElementById('fq-options');
+  opts.innerHTML = q.opts.map((o, i) =>
+    `<div class="quiz-opt" onclick="answerFQ(${i})">${o}</div>`
+  ).join('');
+  document.getElementById('fq-result').className = 'quiz-result';
+  document.getElementById('fq-result').textContent = '';
+  document.getElementById('fq-next').style.display = 'none';
+  fqAnswered = false;
+}
+
+function answerFQ(idx) {
+  if (fqAnswered) return;
+  fqAnswered = true;
+  const q = fqData[fqCurrent];
+  const opts = document.querySelectorAll('#fq-options .quiz-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  const res = document.getElementById('fq-result');
+  if (idx === q.ans) {
+    opts[idx].classList.add('correct');
+    res.className = 'quiz-result show ok';
+    res.textContent = '✅ 正解！ ' + q.exp;
+    fqScore++;
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    res.className = 'quiz-result show ng';
+    res.textContent = '❌ 不正解。正解は「' + q.opts[q.ans] + '」。' + q.exp;
+  }
+  const nextBtn = document.getElementById('fq-next');
+  nextBtn.style.display = '';
+  nextBtn.textContent = fqCurrent < fqData.length - 1 ? '次の問題 →' : '結果を見る';
+}
+
+function nextFQ() {
+  fqCurrent++;
+  if (fqCurrent < fqData.length) {
+    renderFQ();
+  } else {
+    showFQResult();
+  }
+}
+
+function showFQResult() {
+  document.getElementById('fq-container').style.display = 'none';
+  document.getElementById('fq-done').style.display = '';
+  document.getElementById('score-num').textContent = fqScore + '/5';
+  const pct = fqScore / fqData.length * 360;
+  document.getElementById('score-ring').style.background =
+    `conic-gradient(var(--primary) ${pct}deg, var(--card2) ${pct}deg)`;
+  let msg, sub;
+  if (fqScore === 5) { msg = '🎉 完璧！全問正解！'; sub = '素晴らしい！Claude Codeマスターへの準備完了です。'; }
+  else if (fqScore >= 3) { msg = '👍 合格！よくできました！'; sub = '基本はバッチリです。間違えた問題も確認しておきましょう。'; }
+  else { msg = '📚 もう少し！'; sub = '前のページを見直してからもう一度挑戦してみましょう。'; }
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-sub').textContent = sub;
+  if (fqScore < 3) document.getElementById('go-finish-btn').style.display = 'none';
+  else document.getElementById('go-finish-btn').style.display = '';
+}
+
+function retryQuiz() { initFQ(); }
+
+function showFinish() {
+  goTo(8);
+  celebrate();
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('ja-JP');
+}
+
+// Navigation
+function goTo(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec' + n).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((el, i) => {
+    el.classList.remove('active');
+  });
+  document.getElementById('nav' + n)?.classList.add('active');
+  currentSection = n;
+  if (n === 7) initFQ();
+  window.scrollTo(0, 0);
+  updateProgress();
+}
+
+function complete(n) {
+  completed.add(n);
+  const nav = document.getElementById('nav' + n);
+  if (nav) nav.classList.add('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = completed.size;
+  document.getElementById('progressLabel').textContent = `進捗: ${done} / ${TOTAL} 完了`;
+  document.getElementById('progressFill').style.width = (done / TOTAL * 100) + '%';
+}
+
+// Tab switching
+function switchTab(group, id, el) {
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(p => p.classList.remove('active'));
+  document.getElementById(group + '-' + id).classList.add('active');
+  el.closest('.card').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Checklist
+function toggleCheck(el) {
+  el.classList.toggle('done');
+}
+
+// Copy code
+function copyCode(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'コピー済！';
+    setTimeout(() => { btn.textContent = 'コピー'; }, 2000);
+  });
+}
+
+// Inline quiz
+function answerQuiz(qid, idx, correct, el) {
+  const container = el.closest('[id^="quiz-"]') || el.closest('.card');
+  const opts = el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  const resId = 'quiz-' + qid + '-result';
+  const res = document.getElementById(resId);
+  if (correct) {
+    el.classList.add('correct');
+    if (res) { res.className = 'quiz-result show ok'; res.textContent = '✅ 正解！/compact が正しいです。会話を維持しながら要約・圧縮してくれます。'; }
+  } else {
+    el.classList.add('wrong');
+    opts.forEach((o, i) => { if (i === 1) o.classList.add('correct'); });
+    if (res) { res.className = 'quiz-result show ng'; res.textContent = '❌ 惜しい！正解は /compact です。/clear は会話を完全に削除してしまいます。'; }
+  }
+}
+
+// Simulator
+const simResponses = {
+  'こんにちは': 'こんにちは！何かお手伝いできることはありますか？コードの作成、バグ修正、説明など何でも聞いてください。',
+  'バグ': 'バグの修正をお手伝いします！エラーメッセージとどのファイルで起きているかを教えてください。',
+  'html': '<!DOCTYPE html>\n<html lang="ja">\n<head><meta charset="UTF-8"><title>ページ</title></head>\n<body>\n  <h1>こんにちは！</h1>\n</body>\n</html>',
+  'react': 'Reactコンポーネントを作成します。どんな機能が必要か教えてください！',
+  'ありがとう': 'どういたしまして！他にも何かあればお気軽に。',
+  'default': 'なるほど！もう少し詳しく教えてもらえますか？どのファイルで、どんな処理をしたいかがわかると、より的確にサポートできます。'
+};
+
+function simSubmit() {
+  const input = document.getElementById('sim-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const hist = document.getElementById('sim-history');
+  hist.innerHTML += `<div style="margin-bottom:6px"><span class="t-prompt">&gt; </span><span class="t-cmd">${text}</span></div>`;
+  let resp = simResponses.default;
+  for (const key of Object.keys(simResponses)) {
+    if (text.toLowerCase().includes(key)) { resp = simResponses[key]; break; }
+  }
+  setTimeout(() => {
+    hist.innerHTML += `<div style="margin-bottom:12px" class="t-ai">${resp.replace(/\n/g,'<br>')}</div>`;
+    input.value = '';
+  }, 500);
+}
+
+// Phrase checker
+function checkPhrase() {
+  const val = document.getElementById('phrase-input').value;
+  const fb = document.getElementById('phrase-feedback');
+  fb.className = 'try-feedback show';
+  const score = [val.includes('ファイル') || val.includes('src') || val.includes('.js'),
+    val.includes('エラー') || val.includes('error') || val.includes('動かない'),
+    val.includes('期待') || val.includes('したい') || val.includes('なる'),
+    val.length > 30].filter(Boolean).length;
+  if (score >= 3) {
+    fb.style.background = 'rgba(72,187,120,0.1)'; fb.style.border = '1px solid var(--green)'; fb.style.color = 'var(--green)';
+    fb.innerHTML = '✅ とても良い指示です！具体的な情報が含まれています。Claude Codeはこのような指示に最もよく対応できます。';
+  } else if (score >= 1) {
+    fb.style.background = 'rgba(246,224,94,0.08)'; fb.style.border = '1px solid var(--yellow)'; fb.style.color = 'var(--yellow)';
+    fb.innerHTML = '🟡 まあまあです。「どのファイルか」「エラーメッセージは何か」「何を期待するか」を追加するともっと良くなります！';
+  } else {
+    fb.style.background = 'rgba(252,129,129,0.1)'; fb.style.border = '1px solid var(--red)'; fb.style.color = 'var(--red)';
+    fb.innerHTML = '❌ もう少し具体的に書いてみましょう！ファイル名、エラー内容、期待する動作を含めてみてください。';
+  }
+}
+
+// Confetti
+function celebrate() {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  const colors = ['#6B46C1','#F6AD55','#48BB78','#63B3ED','#FC8181','#F6E05E'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'conf';
+    c.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*1}s`;
+    wrap.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+// Print certificate
+function printCert() {
+  const name = document.getElementById('cert-name').value || 'あなた';
+  const date = document.getElementById('cert-date').textContent;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>修了証</title><style>body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.cert{border:8px double #6B46C1;padding:60px;text-align:center;max-width:600px;width:90%}.cert h1{color:#6B46C1;font-size:2.5rem;margin-bottom:8px}.cert .sub{color:#888;font-size:1rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:40px}.cert .name{font-size:2.2rem;font-weight:900;color:#333;border-bottom:3px solid #6B46C1;padding-bottom:12px;margin:0 auto 40px;display:inline-block;min-width:200px}.cert .desc{color:#555;margin-bottom:32px;line-height:2}.cert .date{color:#999;font-size:0.9rem}.cert .seal{font-size:4rem;margin-bottom:20px}@media print{.no-print{display:none}}</style></head><body><div class="cert"><div class="seal">🏆</div><div class="sub">Certificate of Completion</div><h1>Claude Code 超入門</h1><div class="desc">以下の者は Claude Code 超入門の全課程を修了し<br>Claude Code の基礎知識・操作方法を習得したことを証します</div><div class="name">${name}</div><div class="date">修了日：${date}</div></div><script>window.print()<\/script></body></html>`);
+}
+
+// Init
+document.getElementById('cert-date').textContent = new Date().toLocaleDateString('ja-JP');
+initFQ();
+</script>
+</body>
+</html>
